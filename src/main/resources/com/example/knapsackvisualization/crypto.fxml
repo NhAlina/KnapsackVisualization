@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.knapsackvisualization.controller.CryptoController"
+            style="-fx-font-family: 'Segoe UI', Arial, sans-serif;">
+
+    <center>
+        <VBox spacing="14" style="-fx-padding: 16;">
+
+            <Label text="Криптосистема Меркла-Геллмана"
+                   style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+
+            <Label style="-fx-text-fill: #555; -fx-wrap-text: true;"
+                   text="Демонстрація шифрування на основі задачі про рюкзак.
+Приватний ключ — суперзростаюча послідовність. Публічний — замаскована версія через множник і модуль."/>
+
+            <Separator/>
+
+            <!-- ═══ ВЕРХНІЙ РЯДОК: ключі ═══════════════════════════════════ -->
+            <HBox spacing="14">
+
+                <!-- Приватний ключ -->
+                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <Label text="Приватний ключ (суперзростаюча послідовність w):"
+                           style="-fx-font-weight: bold;"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <TextField fx:id="privateKeyField"
+                                   promptText="Наприклад: 2,3,7,14,30,57,120,251"
+                                   HBox.hgrow="ALWAYS"
+                                   style="-fx-font-family: monospace;"/>
+                        <Button text="Авто" onAction="#onGenerateKeys"
+                                style="-fx-cursor: hand;">
+                            <tooltip>
+                                <Tooltip text="Згенерувати випадкову суперзростаючу послідовність"/>
+                            </tooltip>
+                        </Button>
+                    </HBox>
+                    <Label text="Модуль q та множник r:"
+                           style="-fx-font-weight: bold;"/>
+                    <HBox spacing="8">
+                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                            <Label text="q (q > сума всіх w[i]):" style="-fx-font-size: 11;"/>
+                            <TextField fx:id="qField" promptText="Наприклад: 491"
+                                       style="-fx-font-family: monospace;"/>
+                        </VBox>
+                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                            <Label text="r (НСД(r,q) = 1):" style="-fx-font-size: 11;"/>
+                            <TextField fx:id="rField" promptText="Наприклад: 41"
+                                       style="-fx-font-family: monospace;"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <!-- Публічний ключ -->
+                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <Label text="Публічний ключ β (обчислюється автоматично):"
+                           style="-fx-font-weight: bold;"/>
+                    <TextArea fx:id="publicKeyArea"
+                              editable="false" prefRowCount="4"
+                              style="-fx-font-family: monospace; -fx-font-size: 11;
+                                     -fx-background-color: #f0f0f0;"
+                              promptText="Публічний ключ з'явиться тут після генерації..."/>
+                    <Button text="Обчислити публічний ключ"
+                            onAction="#onComputePublicKey"
+                            maxWidth="Infinity"
+                            style="-fx-cursor: hand; -fx-background-color: #1565c0;
+                                   -fx-text-fill: white;"/>
+                </VBox>
+            </HBox>
+
+            <Separator/>
+
+            <!-- ═══ НИЖНІЙ РЯДОК: шифрування / дешифрування ════════════════ -->
+            <HBox spacing="14">
+
+                <!-- Шифрування -->
+                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <Label text="Шифрування" style="-fx-font-size: 13; -fx-font-weight: bold;"/>
+
+                    <Label text="Відкритий текст (ASCII, лише Latin + цифри):"/>
+                    <TextArea fx:id="plaintextArea"
+                              prefRowCount="3" promptText="Введіть текст... Наприклад: HELLO"
+                              style="-fx-font-family: monospace;"/>
+
+                    <Button text="Зашифрувати"
+                            onAction="#onEncrypt"
+                            maxWidth="Infinity"
+                            style="-fx-cursor: hand; -fx-background-color: #2e7d32;
+                                   -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+                    <Label text="Зашифрований масив чисел:"
+                           style="-fx-font-weight: bold;"/>
+                    <TextArea fx:id="ciphertextArea"
+                              editable="false" prefRowCount="4"
+                              style="-fx-font-family: monospace; -fx-font-size: 11;
+                                     -fx-background-color: #f0f0f0;"
+                              promptText="Зашифровані числа з'являться тут..."/>
+                </VBox>
+
+                <!-- Дешифрування -->
+                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <Label text="Дешифрування" style="-fx-font-size: 13; -fx-font-weight: bold;"/>
+
+                    <Label text="Зашифрований масив (числа через кому):"/>
+                    <TextArea fx:id="decryptInputArea"
+                              prefRowCount="3"
+                              promptText="Вставте числа через кому..."
+                              style="-fx-font-family: monospace;"/>
+
+                    <Button text="Розшифрувати"
+                            onAction="#onDecrypt"
+                            maxWidth="Infinity"
+                            style="-fx-cursor: hand; -fx-background-color: #6a1b9a;
+                                   -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+                    <Label text="Розшифрований текст:"
+                           style="-fx-font-weight: bold;"/>
+                    <TextArea fx:id="decryptOutputArea"
+                              editable="false" prefRowCount="4"
+                              style="-fx-font-family: monospace; -fx-font-size: 13;
+                                     -fx-background-color: #f0f0f0;"
+                              promptText="Результат з'явиться тут..."/>
+                </VBox>
+            </HBox>
+
+            <!-- Мітка помилок / підказок -->
+            <Label fx:id="cryptoStatusLabel" text=""
+                   style="-fx-wrap-text: true; -fx-font-size: 11; -fx-text-fill: #c62828;"/>
+
+        </VBox>
+    </center>
+</BorderPane>

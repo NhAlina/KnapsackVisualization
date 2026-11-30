@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.knapsackvisualization.controller.MainController"
+            style="-fx-font-family: 'Segoe UI', Arial, sans-serif;">
+
+    <center>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
+
+            <!-- ═══════════════════════════════════════════
+                 Вкладка 1: Задача про рюкзак
+            ═══════════════════════════════════════════ -->
+            <Tab text="🎒  Задача про рюкзак">
+                <BorderPane>
+
+                    <!-- ── ЛІВА ПАНЕЛЬ ВВЕДЕННЯ ─────────────────── -->
+                    <left>
+                        <VBox spacing="8" style="-fx-padding: 14; -fx-min-width: 290; -fx-max-width: 300;
+                                                 -fx-background-color: #f5f5f5; -fx-border-color: #ddd;
+                                                 -fx-border-width: 0 1 0 0;">
+
+                            <Label text="⚙  Параметри задачі"
+                                   style="-fx-font-size: 14; -fx-font-weight: bold;"/>
+                            <Separator/>
+
+                            <!-- Місткість -->
+                            <Label text="Місткість рюкзака (W):"/>
+                            <TextField fx:id="capacityField" promptText="Наприклад: 10"/>
+
+                            <!-- Кількість + кнопка генерації -->
+                            <Label text="Кількість предметів (n):"/>
+                            <HBox spacing="6" alignment="CENTER_LEFT">
+                                <TextField fx:id="itemCountField" promptText="Наприклад: 4"
+                                           HBox.hgrow="ALWAYS"/>
+                                <Button text="🎲 Випадково" onAction="#onRandomGenerate"
+                                        style="-fx-cursor: hand;"/>
+                            </HBox>
+
+                            <!-- Кнопки додавання/видалення рядків -->
+                            <HBox spacing="6">
+                                <Button text="+ Додати рядок" onAction="#onAddRow"
+                                        maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                                        style="-fx-cursor: hand;"/>
+                                <Button text="− Видалити" onAction="#onRemoveRow"
+                                        style="-fx-cursor: hand;"/>
+                            </HBox>
+
+                            <!-- Таблиця предметів -->
+                            <Label text="Предмети (подвійний клік — редагувати):"/>
+                            <TableView fx:id="itemsTable" VBox.vgrow="ALWAYS" editable="true">
+                                <columns>
+                                    <TableColumn fx:id="nameColumn"
+                                                 text="Назва" prefWidth="95"/>
+                                    <TableColumn fx:id="weightColumn"
+                                                 text="Вага"   prefWidth="65"/>
+                                    <TableColumn fx:id="valueColumn"
+                                                 text="Вартість" prefWidth="80"/>
+                                </columns>
+                                <placeholder>
+                                    <Label text="Натисніть '+ Додати рядок'&#10;або '🎲 Випадково'"/>
+                                </placeholder>
+                            </TableView>
+
+                            <!-- Мітка валідації -->
+                            <Label fx:id="validationLabel" text=""
+                                   style="-fx-text-fill: #c62828; -fx-wrap-text: true;
+                                          -fx-min-height: 36;"/>
+
+                            <!-- Кнопка запуску -->
+                            <Button fx:id="solveButton" text="▶  Розв'язати"
+                                    maxWidth="Infinity" onAction="#onSolve"
+                                    style="-fx-font-size: 13; -fx-font-weight: bold;
+                                           -fx-background-color: #1565c0; -fx-text-fill: white;
+                                           -fx-cursor: hand; -fx-padding: 8;"/>
+                        </VBox>
+                    </left>
+
+                    <!-- ── ЦЕНТРАЛЬНА ПАНЕЛЬ: МАТРИЦЯ ────────────── -->
+                    <center>
+                        <VBox spacing="6" style="-fx-padding: 10;">
+
+                            <Label text="Матриця T[i][w]  —  рядки: предмети,  стовпці: ємність"
+                                   style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #333;"/>
+
+                            <!-- Сітка матриці у прокручуваному контейнері -->
+                            <ScrollPane fx:id="matrixScrollPane" VBox.vgrow="ALWAYS"
+                                        fitToWidth="false" fitToHeight="false"
+                                        style="-fx-border-color: #bbb; -fx-border-width: 1;">
+                                <GridPane fx:id="matrixGrid" hgap="2" vgap="2"
+                                          style="-fx-padding: 6;"/>
+                            </ScrollPane>
+
+                            <!-- ── ПАНЕЛЬ КЕРУВАННЯ АНІМАЦІЄЮ ─────── -->
+                            <HBox spacing="10" alignment="CENTER"
+                                  style="-fx-padding: 6; -fx-background-color: #eeeeee;
+                                         -fx-border-color: #ccc; -fx-border-width: 1 0 0 0;">
+                                <Button fx:id="startButton" text="▶ Старт"
+                                        onAction="#onStart"  disable="true"
+                                        style="-fx-cursor: hand;"/>
+                                <Button fx:id="pauseButton" text="⏸ Пауза"
+                                        onAction="#onPause"  disable="true"
+                                        style="-fx-cursor: hand;"/>
+                                <Button fx:id="stepButton"  text="⏭ Крок"
+                                        onAction="#onStep"   disable="true"
+                                        style="-fx-cursor: hand;"/>
+                                <Button fx:id="resetButton" text="⟳ Скинути"
+                                        onAction="#onReset"  disable="true"
+                                        style="-fx-cursor: hand;"/>
+                                <Separator orientation="VERTICAL"/>
+                                <Label text="Швидкість:"/>
+                                <Slider fx:id="speedSlider"
+                                        min="50" max="2000" value="500"
+                                        showTickLabels="true" showTickMarks="true"
+                                        majorTickUnit="500" blockIncrement="50"
+                                        prefWidth="200"/>
+                                <Label fx:id="speedLabel" text="500 мс"
+                                       style="-fx-min-width: 60;"/>
+                            </HBox>
+
+                            <!-- Легенда кольорів -->
+                            <HBox spacing="16" alignment="CENTER">
+                                <HBox spacing="4" alignment="CENTER_LEFT">
+                                    <Label text="  " style="-fx-background-color:#FFD700;
+                                                            -fx-min-width:18; -fx-min-height:14;"/>
+                                    <Label text="Поточна комірка"/>
+                                </HBox>
+                                <HBox spacing="4" alignment="CENTER_LEFT">
+                                    <Label text="  " style="-fx-background-color:#90EE90;
+                                                            -fx-min-width:18; -fx-min-height:14;"/>
+                                    <Label text="Джерело даних"/>
+                                </HBox>
+                                <HBox spacing="4" alignment="CENTER_LEFT">
+                                    <Label text="  " style="-fx-background-color:#ADD8E6;
+                                                            -fx-min-width:18; -fx-min-height:14;"/>
+                                    <Label text="Вже обчислено"/>
+                                </HBox>
+                            </HBox>
+                        </VBox>
+                    </center>
+
+                    <!-- ── ПРАВА ПАНЕЛЬ РЕЗУЛЬТАТІВ ──────────────── -->
+                    <right>
+                        <VBox spacing="8"
+                              style="-fx-padding: 14; -fx-min-width: 220; -fx-max-width: 250;
+                                     -fx-background-color: #f5f5f5; -fx-border-color: #ddd;
+                                     -fx-border-width: 0 0 0 1;">
+
+                            <Label text="📊  Результати"
+                                   style="-fx-font-size: 14; -fx-font-weight: bold;"/>
+                            <Separator/>
+
+                            <Label text="Максимальна вартість:"/>
+                            <Label fx:id="maxValueLabel" text="—"
+                                   style="-fx-font-size: 22; -fx-font-weight: bold;
+                                          -fx-text-fill: #2e7d32;"/>
+
+                            <Separator/>
+                            <Label text="Обрані предмети:"/>
+                            <ListView fx:id="chosenItemsList" VBox.vgrow="ALWAYS"
+                                      style="-fx-font-size: 12;"/>
+
+                            <Separator/>
+                            <Label text="Час обчислення ядра:"/>
+                            <Label fx:id="timeLabel" text="—"
+                                   style="-fx-text-fill: #555;"/>
+
+                            <Label text="Прогрес анімації:"/>
+                            <Label fx:id="stepCountLabel" text="—"
+                                   style="-fx-text-fill: #555;"/>
+                        </VBox>
+                    </right>
+
+                </BorderPane>
+            </Tab>
+
+            <!-- ═══════════════════════════════════════════
+                 Вкладка 2: Криптографія (буде у частині 3)
+            ═══════════════════════════════════════════ -->
+            <Tab text="🔐  Криптографія Меркла-Геллмана">
+                <fx:include source="crypto.fxml"/>
+            </Tab>
+
+        </TabPane>
+    </center>
+</BorderPane>
